@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 import hashlib
 import json
 import math
@@ -55,18 +56,21 @@ def bootstrap_ci(
 
 
 def cliffs_delta(a: Sequence[float], b: Sequence[float]) -> Tuple[float, str]:
-    """Non-parametric effect size: P(a > b) - P(a < b) in [-1, 1]."""
+    """Non-parametric effect size: P(a > b) - P(a < b) in [-1, 1].
+
+    Uses C-accelerated binary search (bisect_left/bisect_right) on sorted(b)
+    for O((N + M) log M) complexity instead of O(N * M).
+    """
     if not a or not b:
         raise ValueError("Both sample sequences must be non-empty")
+    sb = sorted(b)
+    m = len(sb)
     more = 0
     less = 0
     for x in a:
-        for y in b:
-            if x > y:
-                more += 1
-            elif x < y:
-                less += 1
-    delta = (more - less) / (len(a) * len(b))
+        more += bisect_left(sb, x)
+        less += m - bisect_right(sb, x)
+    delta = (more - less) / (len(a) * m)
     ad = abs(delta)
     if ad < 0.147:
         mag = "negligible"
