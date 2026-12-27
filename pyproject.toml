@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veribench"
+version = "0.1.0"
+description = "Zero-dependency Python property-based testing (seeded shrinking), reproducible benchmarking (bootstrap 95% CIs, Cliff's delta, SHA-256 manifests), and statistical SLA/claim auditing."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+veribench = "veribench.cli:main"
